@@ -1,506 +1,310 @@
-local main = Instance.new("ScreenGui")
-local Frame = Instance.new("Frame")
-local up = Instance.new("TextButton")
-local down = Instance.new("TextButton")
-local onof = Instance.new("TextButton")
-local TextLabel = Instance.new("TextLabel") -- Uro Hup
-local plus = Instance.new("TextButton")
-local speed = Instance.new("TextLabel")
-local mine = Instance.new("TextButton")
-local closebutton = Instance.new("TextButton")
-local mini = Instance.new("TextButton")
-local mini2 = Instance.new("TextButton")
+local C = game:GetService("CoreGui")
+local H = game:GetService("HttpService")
+local U = "WACK"
 
--- กำหนดค่าสีและขนาดมาตรฐาน
-local GRAY_COLOR = Color3.fromRGB(60, 60, 60)
-local TEXT_COLOR = Color3.fromRGB(255, 255, 255)
-local TRANSPARENCY_OPAQUE = 0
-local BORDER_SIZE = 1 -- ตั้งค่าความหนาของเส้นขอบเป็น 1 พิกเซล
+-- =======================================================
+-- ข้อมูลภาษา (Localization Data)
+-- =======================================================
+local LANG_THAI = {
+    -- Category Names (ชื่อหมวดหมู่)
+    CAT_MOVEMENT = "การเคลื่อนที่",
+    CAT_PLAY_AIDS = "เครื่องมือช่วยเล่น",
+    CAT_ESP = "ESP",
+    CAT_GRAPHICS = "กราฟิก", 
+    CAT_BUILDER = "การสร้าง", 
+    -- Function Names (ชื่อปุ่ม)
+    FUNC_FLY = "บิน",
+    FUNC_NOCLIP = "ทะลุกำแพง",
+    FUNC_WALK_SPEED = "ความเร็วการเดิน",
+    FUNC_AIMBOT = "ล็อคหัว",
+    FUNC_INVISIBLE = "ล่องหล",
+    FUNC_D_PAD = "D-Pad",
+    FUNC_CHIPLOCK = "ชิปล็อก",
+    FUNC_ESP = "มองหาผู้เล่นทะลุกำแพง",
+    FUNC_TELEPORT = "วาร์ป", 
+    FUNC_XRAY = "เอ็กซเรย์", 
+    FUNC_SHADER = "ภาพสวย", 
+    FUNC_SHADER_2 = "ภาพสวย 2", 
+    FUNC_BUILD = "สร้าง", 
+    FUNC_F3X = "f3x", 
+    FUNC_FIX_LAG = "ลดความแลค", -- NEW
+}
 
-main.Name = "main"
-main.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
-main.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-main.ResetOnSpawn = false
+local LANG_ENGLISH = {
+    -- Category Names (ชื่อหมวดหมู่)
+    CAT_MOVEMENT = "Movement",
+    CAT_PLAY_AIDS = "Play aids",
+    CAT_ESP = "ESP",
+    CAT_GRAPHICS = "Graphics", 
+    CAT_BUILDER = "Builder", 
+    -- Function Names (ชื่อปุ่ม)
+    FUNC_FLY = "Fly",
+    FUNC_NOCLIP = "Noclip",
+    FUNC_WALK_SPEED = "Walk Speed",
+    FUNC_AIMBOT = "Aimbot",
+    FUNC_INVISIBLE = "Invisible",
+    FUNC_D_PAD = "D-Pad",
+    FUNC_CHIPLOCK = "Chiplock",
+    FUNC_ESP = "ESP Players",
+    FUNC_TELEPORT = "Teleport",
+    FUNC_XRAY = "X-ray", 
+    FUNC_SHADER = "Shader", 
+    FUNC_SHADER_2 = "Shader 2", 
+    FUNC_BUILD = "Build", 
+    FUNC_F3X = "F3X", 
+    FUNC_FIX_LAG = "Fix Lag", -- NEW
+}
 
-Frame.Parent = main
-Frame.BackgroundColor3 = GRAY_COLOR 
-Frame.BackgroundTransparency = TRANSPARENCY_OPAQUE
-Frame.BorderColor3 = GRAY_COLOR 
-Frame.BorderSizePixel = BORDER_SIZE -- ตั้งค่า Frame Border
-Frame.Position = UDim2.new(0.100320168, 0, 0.379746825, 0)
-Frame.Size = UDim2.new(0, 190, 0, 57)
-Frame.Active = true 
-Frame.Draggable = true
+-- ตาราง F ใช้ Key ภาษากลาง (ใช้ชื่อฟังก์ชันภาษาไทยเป็นหลัก)
+local HUB_FUNCTIONS = {
+    [LANG_THAI.CAT_MOVEMENT] = {
+        {LANG_THAI.FUNC_FLY, "https://github.com/0959033244a-cell/Fly/raw/36a2f0400940894853c9224ab4dd56f38c0f710b/Fly%20uro%20hub"},
+        {LANG_THAI.FUNC_NOCLIP, "https://github.com/0959033244a-cell/Noclip/raw/bb05e3eeb937d88233fd51c355e296f3f53f30d5/Noclip%20uro%20hub"},
+        {LANG_THAI.FUNC_WALK_SPEED, "https://github.com/0959033244a-cell/.-/raw/f38b2ea69c23e391396b3fc7c27e9d231ac66d0d/%E0%B8%AA"},
+    },
+    [LANG_THAI.CAT_PLAY_AIDS] = {
+        {LANG_THAI.FUNC_INVISIBLE, "https://pastebin.com/raw/3Rnd9rHf"},
+        {LANG_THAI.FUNC_D_PAD, "https://github.com/0959033244a-cell/D-pat/raw/b49b97ac09112350c5fce15b34586118ec08f273/Fffffffffffffffff%20uro%20Hub"},
+        {LANG_THAI.FUNC_CHIPLOCK, "https://raw.githubusercontent.com/0959033244a-cell/Chiplock/972a071ce4a949783bf5441228bd3d4040fcc55a/Chiplock%20by%20Uro%20Hub"},
+        {LANG_THAI.FUNC_TELEPORT, "Https://github.com/0959033244a-cell/Tp/raw/2e220b6e77398fc1363515dbf0594c835efaabbe/Tp%20Uro%20Hub"},
+        {LANG_THAI.FUNC_XRAY, "https://github.com/0959033244a-cell/67/raw/04939d071d46212875ae4cea5daffcad274cb788/67"},
+        {LANG_THAI.FUNC_AIMBOT, "https://raw.githubusercontent.com/DanielHubll/DanielHubll/refs/heads/main/Aimbot%20Mobile"},
+    },
+    [LANG_THAI.CAT_ESP] = {
+        {LANG_THAI.FUNC_ESP, "https://raw.githubusercontent.com/0959033244a-cell/Esp/eab8ac0377a9460d67f86ecbfd81a8febd60fa78/esp"},
+    },
+    [LANG_THAI.CAT_GRAPHICS] = { -- หมวดกราฟิก
+        {LANG_THAI.FUNC_SHADER, "Https://rawscripts.net/raw/Universal-Script-Simple-Shader-37434"},
+        {LANG_THAI.FUNC_SHADER_2, "Https://raw.githubusercontent.com/GhostPlayer352/Test4/main/RTX%20Gui%20Hub%20Obfuscator"}, 
+        {LANG_THAI.FUNC_FIX_LAG, "Https://raw.githubusercontent.com/TurboLite/Script/main/FixLag.lua"}, -- NEW: ลดความแลค
+    },
+    [LANG_THAI.CAT_BUILDER] = {
+        {LANG_THAI.FUNC_BUILD, "Https://github.com/0959033244a-cell/How/raw/1c271dfcd8175c10ffdf1141103df99ed0ab7f98/HOWWW"},
+        {LANG_THAI.FUNC_F3X, "rbxassetid://6695644299"}, 
+    }
+}
 
--- **TextButton: up (↑)**
-up.Name = "up"
-up.Parent = Frame
-up.BackgroundColor3 = GRAY_COLOR
-up.BackgroundTransparency = TRANSPARENCY_OPAQUE
-up.BorderSizePixel = BORDER_SIZE -- ตั้งค่า Border
-up.Size = UDim2.new(0, 44, 0, 28)
-up.Font = Enum.Font.SourceSans
-up.Text = "↑" -- เปลี่ยนเป็นสัญลักษณ์
-up.TextColor3 = TEXT_COLOR
-up.TextSize = 14.000
+local MINIMIZED_HEIGHT = 25 
+local FULL_SIZE = UDim2.new(0, 250, 0, 350)
+local MIN_SIZE = UDim2.new(0, 250, 0, MINIMIZED_HEIGHT)
+local ACCENT_COLOR = Color3.fromRGB(70, 70, 70)
 
--- **TextButton: down (↓)**
-down.Name = "down"
-down.Parent = Frame
-down.BackgroundColor3 = GRAY_COLOR
-down.BackgroundTransparency = TRANSPARENCY_OPAQUE
-down.BorderSizePixel = BORDER_SIZE -- ตั้งค่า Border
-down.Position = UDim2.new(0, 0, 0.491228074, 0)
-down.Size = UDim2.new(0, 44, 0, 28)
-down.Font = Enum.Font.SourceSans
-down.Text = "↓" -- เปลี่ยนเป็นสัญลักษณ์
-down.TextColor3 = TEXT_COLOR
-down.TextSize = 14.000
 
--- **TextButton: onof (fly)**
-onof.Name = "onof"
-onof.Parent = Frame
-onof.BackgroundColor3 = GRAY_COLOR
-onof.BackgroundTransparency = TRANSPARENCY_OPAQUE
-onof.BorderSizePixel = BORDER_SIZE -- ตั้งค่า Border
-onof.Position = UDim2.new(0.702823281, 0, 0.491228074, 0)
-onof.Size = UDim2.new(0, 56, 0, 28)
-onof.Font = Enum.Font.SourceSans
-onof.Text = "fly"
-onof.TextColor3 = TEXT_COLOR
-onof.TextSize = 14.000
+-- =======================================================
+-- ฟังก์ชันสร้าง Hub หลัก (R) - รับค่าภาษา
+-- =======================================================
+local function R(selectedLangData)
+    if C:FindFirstChild(U) then C[U]:Destroy() end
 
--- **TextLabel: Uro Hup** (ปรับตำแหน่งให้ตรงกับปุ่มอื่นๆ)
-TextLabel.Parent = Frame
-TextLabel.BackgroundColor3 = GRAY_COLOR
-TextLabel.BackgroundTransparency = TRANSPARENCY_OPAQUE
-TextLabel.BorderSizePixel = BORDER_SIZE -- ตั้งค่า Border
-TextLabel.Position = UDim2.new(0.469327301, 0, 0, 0) -- ตำแหน่งเดิม
-TextLabel.Size = UDim2.new(0, 100, 0, 28)
-TextLabel.Font = Enum.Font.SourceSans
-TextLabel.Text = "Uro Hup" 
-TextLabel.TextColor3 = TEXT_COLOR
-TextLabel.TextScaled = true
-TextLabel.TextSize = 14.000
-TextLabel.TextWrapped = true
+    local G = Instance.new("ScreenGui", C)
+    G.Name = U
+    G.ResetOnSpawn = false
+    pcall(function() syn.protect_gui(G) end)
 
--- **TextButton: plus (+)**
-plus.Name = "plus"
-plus.Parent = Frame
-plus.BackgroundColor3 = GRAY_COLOR
-plus.BackgroundTransparency = TRANSPARENCY_OPAQUE
-plus.BorderSizePixel = BORDER_SIZE -- ตั้งค่า Border
-plus.Position = UDim2.new(0.231578946, 0, 0, 0)
-plus.Size = UDim2.new(0, 45, 0, 28)
-plus.Font = Enum.Font.SourceSans
-plus.Text = "+"
-plus.TextColor3 = TEXT_COLOR
-plus.TextScaled = true
-plus.TextSize = 14.000
-plus.TextWrapped = true
+    local M = Instance.new("Frame", G)
+    M.Name = "MainFrame"
+    M.Size = FULL_SIZE
+    M.Position = UDim2.new(0.5, -125, 0.5, -175)
+    M.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    M.Active, M.Draggable, M.ClipsDescendants, M.Visible = true, true, true, true
+    Instance.new("UICorner", M).CornerRadius = UDim.new(0, 6)
 
--- **TextLabel: speed (1)**
-speed.Name = "speed"
-speed.Parent = Frame
-speed.BackgroundColor3 = GRAY_COLOR
-speed.BackgroundTransparency = TRANSPARENCY_OPAQUE
-speed.BorderSizePixel = BORDER_SIZE -- ตั้งค่า Border
-speed.Position = UDim2.new(0.468421042, 0, 0.491228074, 0)
-speed.Size = UDim2.new(0, 44, 0, 28)
-speed.Font = Enum.Font.SourceSans
-speed.Text = "1"
-speed.TextColor3 = TEXT_COLOR
-speed.TextScaled = true
-speed.TextSize = 14.000
-speed.TextWrapped = true
+    local L = Instance.new("ScrollingFrame", M)
+    L.Name = "FuncList"
+    L.BackgroundTransparency = 1
+    L.Size = UDim2.new(1, -10, 1, -35)
+    L.Position = UDim2.new(0, 5, 0, 30)
+    L.ScrollBarThickness = 3
+    
+    local Title = Instance.new("TextLabel", M)
+    Title.Size = UDim2.new(1, 0, 0, MINIMIZED_HEIGHT)
+    Title.BackgroundTransparency = 1
+    Title.Font = Enum.Font.GothamBold
+    Title.Text = "👑 Uro Hub 👑"
+    Title.TextSize = 15
+    Title.TextColor3 = Color3.fromRGB(200, 200, 50)
+    Title.TextXAlignment = Enum.TextXAlignment.Center 
+    Title.Position = UDim2.new(0, 0, 0, 0) 
 
--- **TextButton: mine (-)**
-mine.Name = "mine"
-mine.Parent = Frame
-mine.BackgroundColor3 = GRAY_COLOR
-mine.BackgroundTransparency = TRANSPARENCY_OPAQUE
-mine.BorderSizePixel = BORDER_SIZE -- ตั้งค่า Border
-mine.Position = UDim2.new(0.231578946, 0, 0.491228074, 0)
-mine.Size = UDim2.new(0, 45, 0, 29) -- ปรับขนาดให้เท่ากับปุ่ม UP/DOWN แถวบน/ล่าง (แถวบน 28 แถวล่าง 29? กูจะใช้ 28 เพื่อความสม่ำเสมอ)
--- แก้ไข: ใช้ 29 ตามเดิม แต่มั่นใจว่า BorderSizePixel เท่ากันหมด
-mine.Font = Enum.Font.SourceSans
-mine.Text = "-"
-mine.TextColor3 = TEXT_COLOR
-mine.TextScaled = true
-mine.TextSize = 14.000
-mine.TextWrapped = true
-
--- **TextButton: closebutton (X)**
-closebutton.Name = "Close"
-closebutton.Parent = main.Frame
-closebutton.BackgroundColor3 = GRAY_COLOR
-closebutton.BackgroundTransparency = TRANSPARENCY_OPAQUE
-closebutton.BorderSizePixel = BORDER_SIZE -- ตั้งค่า Border
-closebutton.Font = "SourceSans"
-closebutton.Size = UDim2.new(0, 45, 0, 28)
-closebutton.Text = "X"
-closebutton.TextColor3 = TEXT_COLOR
-closebutton.TextSize = 30
-closebutton.Position =  UDim2.new(0, 0, -1, 27)
-
--- **TextButton: mini (-)**
-mini.Name = "minimize"
-mini.Parent = main.Frame
-mini.BackgroundColor3 = GRAY_COLOR
-mini.BackgroundTransparency = TRANSPARENCY_OPAQUE
-mini.BorderSizePixel = BORDER_SIZE -- ตั้งค่า Border
-mini.Font = "SourceSans"
-mini.Size = UDim2.new(0, 45, 0, 28)
-mini.Text = "-"
-mini.TextColor3 = TEXT_COLOR
-mini.TextSize = 40
-mini.Position = UDim2.new(0, 44, -1, 27)
-
--- **TextButton: mini2 (+)**
-mini2.Name = "minimize2"
-mini2.Parent = main.Frame
-mini2.BackgroundColor3 = GRAY_COLOR
-mini2.BackgroundTransparency = TRANSPARENCY_OPAQUE
-mini2.BorderSizePixel = BORDER_SIZE -- ตั้งค่า Border
-mini2.Font = "SourceSans"
-mini2.Size = UDim2.new(0, 45, 0, 28)
-mini2.Text = "+"
-mini2.TextColor3 = TEXT_COLOR
-mini2.TextSize = 40
-mini2.Position = UDim2.new(0, 44, -1, 57)
-mini2.Visible = false
-
-speeds = 1
-
-local speaker = game:GetService("Players").LocalPlayer
-
-local chr = game.Players.LocalPlayer.Character
-local hum = chr and chr:FindFirstChildWhichIsA("Humanoid")
-
-nowe = false
-
-game:GetService("StarterGui"):SetCore("SendNotification", { 
-    Title = "Uro Hup";
-    Text = "By me_ozone and Quandale The Dinglish XII#3550";
-    Icon = "rbxthumb://type=Asset&id=5107182114&w=150&h=150"})
-Duration = 5;
-
-onof.MouseButton1Down:connect(function()
-
-    if nowe == true then
-        nowe = false
-        -- ... โค้ดส่วนอื่นๆ ที่เกี่ยวข้องกับการปิด Fly
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Climbing,true)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown,true)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Flying,true)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Freefall,true)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.GettingUp,true)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping,true)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Landed,true)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Physics,true)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.PlatformStanding,true)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll,true)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Running,true)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.RunningNoPhysics,true)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Seated,true)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.StrafingNoPhysics,true)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Swimming,true)
-        speaker.Character.Humanoid:ChangeState(Enum.HumanoidStateType.RunningNoPhysics)
-    else 
-        nowe = true
-        -- ... โค้ดส่วนอื่นๆ ที่เกี่ยวข้องกับการเปิด Fly
-        for i = 1, speeds do
-            spawn(function()
-                local hb = game:GetService("RunService").Heartbeat    
-                tpwalking = true
-                local chr = game.Players.LocalPlayer.Character
-                local hum = chr and chr:FindFirstChildWhichIsA("Humanoid")
-                while tpwalking and hb:Wait() and chr and hum and hum.Parent do
-                    if hum.MoveDirection.Magnitude > 0 then
-                        chr:TranslateBy(hum.MoveDirection)
-                    end
-                end
-            end)
+    local function toggleMinimize(btn1, btn2)
+        local isFullScreen = (M.Size == FULL_SIZE)
+        
+        if isFullScreen then
+            M.Size = MIN_SIZE
+            M.Position = UDim2.new(1, -250, 0, 0)
+            L.Visible = false
+            btn1.Text = "+"
+            btn2.Text = "+"
+        else
+            M.Size = FULL_SIZE
+            M.Position = UDim2.new(0.5, -125, 0.5, -175)
+            L.Visible = true
+            btn1.Text = "—"
+            btn2.Text = "—"
         end
-        game.Players.LocalPlayer.Character.Animate.Disabled = true
-        local Char = game.Players.LocalPlayer.Character
-        local Hum = Char:FindFirstChildOfClass("Humanoid") or Char:FindFirstChildOfClass("AnimationController")
-
-        for i,v in next, Hum:GetPlayingAnimationTracks() do
-            v:AdjustSpeed(0)
-        end
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Climbing,false)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown,false)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Flying,false)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Freefall,false)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.GettingUp,false)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping,false)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Landed,false)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Physics,false)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.PlatformStanding,false)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll,false)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Running,false)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.RunningNoPhysics,false)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Seated,false)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.StrafingNoPhysics,false)
-        speaker.Character.Humanoid:SetStateEnabled(Enum.HumanoidStateType.Swimming,false)
-        speaker.Character.Humanoid:ChangeState(Enum.HumanoidStateType.Swimming)
     end
 
+    local MinMaxBtn = Instance.new("TextButton", M)
+    MinMaxBtn.Name = "MinMaxBtnTop"
+    MinMaxBtn.Size = UDim2.new(0, 25, 0, MINIMIZED_HEIGHT - 5)
+    MinMaxBtn.Position = UDim2.new(1, -30, 0, 2.5)
+    MinMaxBtn.BackgroundColor3 = ACCENT_COLOR
+    MinMaxBtn.Font = Enum.Font.GothamBold
+    MinMaxBtn.Text = "—"
+    MinMaxBtn.TextSize = 20
+    MinMaxBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Instance.new("UICorner", MinMaxBtn).CornerRadius = UDim.new(0, 4)
 
-    -- ... โค้ดส่วนควบคุมการบิน R6/R15 (ไม่ได้แก้ไขในส่วนนี้)
+    local MinMaxBtn2 = Instance.new("TextButton", M)
+    MinMaxBtn2.Name = "MinMaxBtnBottom"
+    MinMaxBtn2.Size = UDim2.new(0, 25, 0, MINIMIZED_HEIGHT - 5)
+    MinMaxBtn2.Position = UDim2.new(0, 5, 1, -27.5)
+    MinMaxBtn2.BackgroundColor3 = ACCENT_COLOR
+    MinMaxBtn2.Font = Enum.Font.GothamBold
+    MinMaxBtn2.Text = "—"
+    MinMaxBtn2.TextSize = 20
+    MinMaxBtn2.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Instance.new("UICorner", MinMaxBtn2).CornerRadius = UDim.new(0, 4)
+    
+    MinMaxBtn.MouseButton1Click:Connect(function() toggleMinimize(MinMaxBtn, MinMaxBtn2) end)
+    MinMaxBtn2.MouseButton1Click:Connect(function() toggleMinimize(MinMaxBtn, MinMaxBtn2) end)
+    
+    local Y = 0
+    local function B(name, commandOrUrl)
+        local btn = Instance.new("TextButton", L)
+        btn.Size = UDim2.new(1, -10, 0, 25)
+        btn.Position = UDim2.new(0, 5, 0, Y)
+        btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        btn.Text = name
+        btn.Font = Enum.Font.GothamBold
+        btn.TextSize = 12
+        btn.TextColor3 = Color3.fromRGB(240, 240, 240)
+        Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
 
-
-    if game:GetService("Players").LocalPlayer.Character:FindFirstChildOfClass("Humanoid").RigType == Enum.HumanoidRigType.R6 then
-
-        local plr = game.Players.LocalPlayer
-        local torso = plr.Character.Torso
-        local flying = true
-        local deb = true
-        local ctrl = {f = 0, b = 0, l = 0, r = 0}
-        local lastctrl = {f = 0, b = 0, l = 0, r = 0}
-        local maxspeed = 50
-        local speed = 0
-
-
-        local bg = Instance.new("BodyGyro", torso)
-        bg.P = 9e4
-        bg.maxTorque = Vector3.new(9e9, 9e9, 9e9)
-        bg.cframe = torso.CFrame
-        local bv = Instance.new("BodyVelocity", torso)
-        bv.velocity = Vector3.new(0,0.1,0)
-        bv.maxForce = Vector3.new(9e9, 9e9, 9e9)
-        if nowe == true then
-            plr.Character.Humanoid.PlatformStand = true
-        end
-        while nowe == true or game:GetService("Players").LocalPlayer.Character.Humanoid.Health == 0 do
-            game:GetService("RunService").RenderStepped:Wait()
-
-            if ctrl.l + ctrl.r ~= 0 or ctrl.f + ctrl.b ~= 0 then
-                speed = speed+.5+(speed/maxspeed)
-                if speed > maxspeed then
-                    speed = maxspeed
-                end
-            elseif not (ctrl.l + ctrl.r ~= 0 or ctrl.f + ctrl.b ~= 0) and speed ~= 0 then
-                speed = speed-1
-                if speed < 0 then
-                    speed = 0
-                end
-            end
-            if (ctrl.l + ctrl.r) ~= 0 or (ctrl.f + ctrl.b) ~= 0 then
-                bv.velocity = ((game.Workspace.CurrentCamera.CoordinateFrame.lookVector * (ctrl.f+ctrl.b)) + ((game.Workspace.CurrentCamera.CoordinateFrame * CFrame.new(ctrl.l+ctrl.r,(ctrl.f+ctrl.b)*.2,0).p) - game.Workspace.CurrentCamera.CoordinateFrame.p))*speed
-                lastctrl = {f = ctrl.f, b = ctrl.b, l = ctrl.l, r = ctrl.r}
-            elseif (ctrl.l + ctrl.r) == 0 and (ctrl.f + ctrl.b) == 0 and speed ~= 0 then
-                bv.velocity = ((game.Workspace.CurrentCamera.CoordinateFrame.lookVector * (lastctrl.f+lastctrl.b)) + ((game.Workspace.CurrentCamera.CoordinateFrame * CFrame.new(lastctrl.l+lastctrl.r,(lastctrl.f+lastctrl.b)*.2,0).p) - game.Workspace.CurrentCamera.CoordinateFrame.p))*speed
+        btn.MouseEnter:Connect(function() btn.BackgroundColor3 = Color3.fromRGB(70, 70, 70) end)
+        btn.MouseLeave:Connect(function() btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50) end)
+        btn.MouseButton1Click:Connect(function()
+            -- ตรวจสอบว่าเป็น Asset ID หรือ URL
+            if commandOrUrl and string.sub(commandOrUrl, 1, 12) == "rbxassetid:/" then
+                -- Logic สำหรับ Asset ID (F3X)
+                local assetId = commandOrUrl:sub(14)
+                loadstring(game:GetObjects("rbxassetid://" .. assetId)[1].Source)()
             else
-                bv.velocity = Vector3.new(0,0,0)
+                -- Logic สำหรับ HTTP GET URL ทั่วไป
+                loadstring(game:HttpGet(commandOrUrl))()
             end
-            --    game.Players.LocalPlayer.Character.Animate.Disabled = true
-            bg.cframe = game.Workspace.CurrentCamera.CoordinateFrame * CFrame.Angles(-math.rad((ctrl.f+ctrl.b)*50*speed/maxspeed),0,0)
-        end
-        ctrl = {f = 0, b = 0, l = 0, r = 0}
-        lastctrl = {f = 0, b = 0, l = 0, r = 0}
-        speed = 0
-        bg:Destroy()
-        bv:Destroy()
-        plr.Character.Humanoid.PlatformStand = false
-        game.Players.LocalPlayer.Character.Animate.Disabled = false
-        tpwalking = false
-
-
-    else
-        local plr = game.Players.LocalPlayer
-        local UpperTorso = plr.Character.UpperTorso
-        local flying = true
-        local deb = true
-        local ctrl = {f = 0, b = 0, l = 0, r = 0}
-        local lastctrl = {f = 0, b = 0, l = 0, r = 0}
-        local maxspeed = 50
-        local speed = 0
-
-
-        local bg = Instance.new("BodyGyro", UpperTorso)
-        bg.P = 9e4
-        bg.maxTorque = Vector3.new(9e9, 9e9, 9e9)
-        bg.cframe = UpperTorso.CFrame
-        local bv = Instance.new("BodyVelocity", UpperTorso)
-        bv.velocity = Vector3.new(0,0.1,0)
-        bv.maxForce = Vector3.new(9e9, 9e9, 9e9)
-        if nowe == true then
-            plr.Character.Humanoid.PlatformStand = true
-        end
-        while nowe == true or game:GetService("Players").LocalPlayer.Character.Humanoid.Health == 0 do
-            wait()
-
-            if ctrl.l + ctrl.r ~= 0 or ctrl.f + ctrl.b ~= 0 then
-                speed = speed+.5+(speed/maxspeed)
-                if speed > maxspeed then
-                    speed = maxspeed
-                end
-            elseif not (ctrl.l + ctrl.r ~= 0 or ctrl.f + ctrl.b ~= 0) and speed ~= 0 then
-                speed = speed-1
-                if speed < 0 then
-                    speed = 0
-                end
-            end
-            if (ctrl.l + ctrl.r) ~= 0 or (ctrl.f + ctrl.b) ~= 0 then
-                bv.velocity = ((game.Workspace.CurrentCamera.CoordinateFrame.lookVector * (ctrl.f+ctrl.b)) + ((game.Workspace.CurrentCamera.CoordinateFrame * CFrame.new(ctrl.l+ctrl.r,(ctrl.f+ctrl.b)*.2,0).p) - game.Workspace.CurrentCamera.CoordinateFrame.p))*speed
-                lastctrl = {f = ctrl.f, b = ctrl.b, l = ctrl.l, r = ctrl.r}
-            elseif (ctrl.l + ctrl.r) == 0 and (ctrl.f + ctrl.b) == 0 and speed ~= 0 then
-                bv.velocity = ((game.Workspace.CurrentCamera.CoordinateFrame.lookVector * (lastctrl.f+lastctrl.b)) + ((game.Workspace.CurrentCamera.CoordinateFrame * CFrame.new(lastctrl.l+lastctrl.r,(lastctrl.f+lastctrl.b)*.2,0).p) - game.Workspace.CurrentCamera.CoordinateFrame.p))*speed
-            else
-                bv.velocity = Vector3.new(0,0,0)
-            end
-
-            bg.cframe = game.Workspace.CurrentCamera.CoordinateFrame * CFrame.Angles(-math.rad((ctrl.f+ctrl.b)*50*speed/maxspeed),0,0)
-        end
-        ctrl = {f = 0, b = 0, l = 0, r = 0}
-        lastctrl = {f = 0, b = 0, l = 0, r = 0}
-        speed = 0
-        bg:Destroy()
-        bv:Destroy()
-        plr.Character.Humanoid.PlatformStand = false
-        game.Players.LocalPlayer.Character.Animate.Disabled = false
-        tpwalking = false
-
-
+        end)
+        Y += 28
     end
 
-end)
-
--- ... โค้ดส่วนอื่นๆ (ไม่ได้แก้ไขในส่วนนี้)
-local tis
-
-up.MouseButton1Down:connect(function()
-    tis = up.MouseEnter:connect(function()
-        while tis do
-            wait()
-            game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame * CFrame.new(0,1,0)
+    -- วนลูปสร้างหมวดหมู่และปุ่มตามภาษาที่เลือก
+    for thaiCatName, scripts in pairs(HUB_FUNCTIONS) do
+        -- หาชื่อหมวดในภาษาที่เลือก
+        local catKey = nil
+        for key, value in pairs(LANG_THAI) do
+            if value == thaiCatName then
+                catKey = key
+                break
+            end
         end
+        local currentCatName = selectedLangData[catKey] or thaiCatName
+        
+        local label = Instance.new("TextLabel", L)
+        label.Size = UDim2.new(1, -10, 0, 15)
+        label.Position = UDim2.new(0, 5, 0, Y)
+        label.BackgroundTransparency = 1
+        label.Font = Enum.Font.GothamBold
+        label.TextSize = 13
+        label.TextColor3 = Color3.fromRGB(180, 180, 50)
+        label.Text = currentCatName 
+        label.TextXAlignment = Enum.TextXAlignment.Left
+        Y += 20
+
+        for _, scriptData in ipairs(scripts) do
+            local thaiFuncName = scriptData[1]
+            local url = scriptData[2]
+
+            -- แปลงชื่อปุ่มเป็นภาษาที่เลือก
+            local funcKey = nil
+            for key, value in pairs(LANG_THAI) do
+                if value == thaiFuncName then
+                    funcKey = key
+                    break
+                end
+            end
+            local currentFuncName = selectedLangData[funcKey] or thaiFuncName
+            
+            B(currentFuncName, url)
+        end
+    end
+    L.CanvasSize = UDim2.new(0, 0, 0, Y)
+end
+-- =======================================================
+
+
+-- =======================================================
+-- หน้าเลือกภาษา (Language Selector)
+-- =======================================================
+local function createLanguageSelector()
+    local SelectorGui = Instance.new("ScreenGui", C)
+    SelectorGui.Name = "LanguageSelector"
+    SelectorGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+    
+    local Main = Instance.new("Frame", SelectorGui)
+    Main.Size = UDim2.new(0, 200, 0, 100)
+    Main.Position = UDim2.new(0.5, -100, 0.5, -50)
+    Main.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 8)
+
+    local Title = Instance.new("TextLabel", Main)
+    Title.Size = UDim2.new(1, 0, 0, 30)
+    Title.BackgroundTransparency = 1
+    Title.Font = Enum.Font.GothamBold
+    Title.Text = "Select language"
+    Title.TextSize = 16
+    Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    
+    local BtnThai = Instance.new("TextButton", Main)
+    BtnThai.Size = UDim2.new(0.45, 0, 0, 40)
+    BtnThai.Position = UDim2.new(0.05, 0, 0.45, 0)
+    BtnThai.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+    BtnThai.Font = Enum.Font.GothamBold
+    BtnThai.Text = "🇹🇭 Thai"
+    BtnThai.TextSize = 14
+    BtnThai.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Instance.new("UICorner", BtnThai).CornerRadius = UDim.new(0, 6)
+
+    local BtnEng = Instance.new("TextButton", Main)
+    BtnEng.Size = UDim2.new(0.45, 0, 0, 40)
+    BtnEng.Position = UDim2.new(0.5, 5, 0.45, 0)
+    BtnEng.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+    BtnEng.Font = Enum.Font.GothamBold
+    BtnEng.Text = "🏴󠁧󠁢󠁥󠁮󠁧󠁿 English"
+    BtnEng.TextSize = 14
+    BtnEng.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Instance.new("UICorner", BtnEng).CornerRadius = UDim.new(0, 6)
+
+
+    -- Logic การเลือกภาษา
+    BtnThai.MouseButton1Click:Connect(function()
+        SelectorGui:Destroy()
+        R(LANG_THAI) -- ส่งตารางภาษาไทยเข้า R()
     end)
-end)
 
-up.MouseLeave:connect(function()
-    if tis then
-        tis:Disconnect()
-        tis = nil
-    end
-end)
-
-local dis
-
-down.MouseButton1Down:connect(function()
-    dis = down.MouseEnter:connect(function()
-        while dis do
-            wait()
-            game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame * CFrame.new(0,-1,0)
-        end
+    BtnEng.MouseButton1Click:Connect(function()
+        SelectorGui:Destroy()
+        R(LANG_ENGLISH) -- ส่งตารางภาษาอังกฤษเข้า R()
     end)
-end)
+end
 
-down.MouseLeave:connect(function()
-    if dis then
-        dis:Disconnect()
-        dis = nil
+-- =======================================================
+-- จุดเริ่มต้นการรัน
+-- =======================================================
+createLanguageSelector()
+
+-- ระบบตรวจสอบซ้ำ Hub หลัก (ยังต้องคงอยู่)
+while task.wait(1) do
+    if not C:FindFirstChild(U) and C:FindFirstChild("LanguageSelector") == nil then
+        -- ถ้า Hub ถูกปิด และหน้าเลือกภาษาถูกปิด/ไม่ได้เปิดอยู่
     end
-end)
-
-
-game:GetService("Players").LocalPlayer.CharacterAdded:Connect(function(char)
-    wait(0.7)
-    game.Players.LocalPlayer.Character.Humanoid.PlatformStand = false
-    game.Players.LocalPlayer.Character.Animate.Disabled = false
-
-end)
-
-
-plus.MouseButton1Down:connect(function()
-    speeds = speeds + 1
-    speed.Text = speeds
-    if nowe == true then
-
-
-        tpwalking = false
-        for i = 1, speeds do
-            spawn(function()
-
-                local hb = game:GetService("RunService").Heartbeat    
-
-
-                tpwalking = true
-                local chr = game.Players.LocalPlayer.Character
-                local hum = chr and chr:FindFirstChildWhichIsA("Humanoid")
-                while tpwalking and hb:Wait() and chr and hum and hum.Parent do
-                    if hum.MoveDirection.Magnitude > 0 then
-                        chr:TranslateBy(hum.MoveDirection)
-                    end
-                end
-
-            end)
-        end
-    end
-end)
-mine.MouseButton1Down:connect(function()
-    if speeds == 1 then
-        speed.Text = 'cannot be less than 1'
-        wait(1)
-        speed.Text = speeds
-    else
-        speeds = speeds - 1
-        speed.Text = speeds
-        if nowe == true then
-            tpwalking = false
-            for i = 1, speeds do
-                spawn(function()
-
-                    local hb = game:GetService("RunService").Heartbeat    
-
-
-                    tpwalking = true
-                    local chr = game.Players.LocalPlayer.Character
-                    local hum = chr and chr:FindFirstChildWhichIsA("Humanoid")
-                    while tpwalking and hb:Wait() and chr and hum and hum.Parent do
-                        if hum.MoveDirection.Magnitude > 0 then
-                            chr:TranslateBy(hum.MoveDirection)
-                        end
-                    end
-
-                end)
-            end
-        end
-    end
-end)
-
-closebutton.MouseButton1Click:Connect(function()
-    main:Destroy()
-end)
-
-mini.MouseButton1Click:Connect(function()
-    up.Visible = false
-    down.Visible = false
-    onof.Visible = false
-    plus.Visible = false
-    speed.Visible = false
-    mine.Visible = false
-    mini.Visible = false
-    mini2.Visible = true
-    Frame.BackgroundTransparency = 1 
-    closebutton.BackgroundTransparency = 0 
-    mini.BackgroundTransparency = 0 
-    closebutton.Position =  UDim2.new(0, 0, -1, 57)
-end)
-
-mini2.MouseButton1Click:Connect(function()
-    up.Visible = true
-    down.Visible = true
-    onof.Visible = true
-    plus.Visible = true
-    speed.Visible = true
-    mine.Visible = true
-    mini.Visible = true
-    mini2.Visible = false
-    Frame.BackgroundTransparency = 0
-    closebutton.BackgroundTransparency = 0 
-    mini.BackgroundTransparency = 0 
-    closebutton.Position =  UDim2.new(0, 0, -1, 27)
-end)
+end
